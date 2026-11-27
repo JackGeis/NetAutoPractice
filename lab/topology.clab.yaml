@@ -6,21 +6,21 @@ mgmt:
 
 topology:
   kinds:
-    ceos:
+    arista_ceos:
       image: ${CEOS_IMAGE}
       image-pull-policy: never
 
   nodes:
     spine1:
-      kind: ceos
+      kind: arista_ceos
       mgmt-ipv4: 172.20.20.11
 
     leaf1:
-      kind: ceos
+      kind: arista_ceos
       mgmt-ipv4: 172.20.20.12
 
     leaf2:
-      kind: ceos
+      kind: arista_ceos
       mgmt-ipv4: 172.20.20.13
 
   links:

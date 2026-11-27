@@ -1,0 +1,21 @@
+---
+- name: Configure Loopback7 on all cEOS nodes.
+  hosts: ceos
+  gather_facts: false
+
+  tasks:
+    - name: Enable Loopback7 interface.
+      arista.eos.eos_interfaces:
+        config: 
+          - name: Loopback7
+            description: Configured by Ansible
+            enabled: true
+        state: merged
+    
+    - name: Assign IP address to Loopback7 interface.
+      arista.eos.eos_l3_interfaces:
+        config: 
+          - name: Loopback7
+            ipv4:
+              - address: 7.7.7.7/32
+        state: merged

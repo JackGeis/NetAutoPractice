@@ -1,0 +1,17 @@
+---
+- name: Remove Loopback7 config from all cEOS nodes.
+  hosts: ceos
+  gather_facts: false
+
+  tasks:
+    - name: Remove IP address from Loopback7 interface.
+      arista.eos.eos_l3_interfaces:
+        config: 
+          - name: Loopback7
+        state: deleted
+    
+    - name: Remove Loopback7 interface configuration.
+      arista.eos.eos_interfaces:
+        config: 
+          - name: Loopback7
+        state: deleted  
