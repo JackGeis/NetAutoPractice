@@ -1,0 +1,5 @@
+# All files in the 'lab/clab-NetAutoLab/' directory are
+# temporary files specific to each deployment. They can be removed
+# by using the '--cleanup' flag when using 'clab destroy'.
+
+lab/clab-NetAutoLab/
