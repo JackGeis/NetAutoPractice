@@ -1,5 +1,10 @@
-CEOS_USERNAME: admin
-CEOS_PASSWORD: admin
+# In a non-sandbox enviroment, these would be placed into a 
+# separate file (Ex: vault.yaml), and encrypted with Ansible Vault. 
+# I've left these here unencrpyted becasue this is an ephemeral home
+# lab, and becasue I want to simulate attack attempts 
+# based on this vulnerability in the future.
+CEOS_USERNAME: admin 
+CEOS_PASSWORD: admin 
 ansible_network_os: arista.eos.eos
 ansible_connection: ansible.netcommon.httpapi
 ansible_httpapi_use_ssl: true
