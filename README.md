@@ -14,7 +14,7 @@ Then [install ContainerLab.](https://containerlab.dev/quickstart/#installation)
 
 The ContainerLab topology file uses the `CEOS_IMAGE` environment variable to point to the docker image. Either edit the topology file to set the image, make and import a `lab.env` file, or export `CEOS_IMAGE=<image>`. I use the 4.36.2F image.
 
-To use the playbooks you will need to install `ansible-core`, the ansible eos collection (`ansible-galaxy collection install arista.eos`).
+To use the playbooks you will need to install `ansible-core` and the ansible eos collection (`ansible-galaxy collection install arista.eos`).
 
 Monitoring requires the ROSI container stack. Follow [this step](https://docs.rsyslog.com/doc/tutorials/deploy_rsyslog_rosi_stack.html#step-1-deploy-rosi-collector) to install the stack.
 
