@@ -44,7 +44,7 @@ ansible-playbook lab/ansible/playbooks/configure-ceos-monitoring.yaml
 
 ## Use
 
-You can get cli access any of the nodes listed by ContainerLab (`clab inspect -t [topofile]`) by using the following command:
+You can get command line access to any of the nodes listed by ContainerLab (`clab inspect -t [topofile]`) by using the following command:
 
 ```bash
 docker exec -it clab-NetAutoLab-<node-name> Cli
