@@ -1,0 +1,68 @@
+---
+- name: Configure all cEOS nodes with remote syslog for ROSI Collector.
+  hosts: ceos
+  gather_facts: false
+
+  vars:
+    rosi_collector_ip: "172.20.20.250"
+    rosi_syslog_port: 514
+
+  tasks:
+    - name: Configure syslog host, port, and severity on cEOS.
+      arista.eos.eos_logging_global:
+        config:
+          hosts:
+            - name: "{{ rosi_collector_ip }}"
+              port: "{{ rosi_syslog_port }}"
+              protocol: tcp
+          trap:
+            severity: informational
+        state: merged
+
+    - name: Stop systemd rsyslog and socket inside cEOS container.
+      ansible.builtin.command:
+        argv:
+          - docker
+          - exec
+          - "clab-NetAutoLab-{{ inventory_hostname }}"
+          - sh
+          - -c
+          - "systemctl stop rsyslog.service syslog.socket 2>/dev/null || true"
+      delegate_to: localhost
+      changed_when: false
+
+    - name: Copy rsyslogd binary to /usr/local/sbin if missing.
+      ansible.builtin.command:
+        argv:
+          - docker
+          - exec
+          - "clab-NetAutoLab-{{ inventory_hostname }}"
+          - sh
+          - -c
+          - "test -x /usr/local/sbin/rsyslogd || cp /usr/sbin/rsyslogd /usr/local/sbin/rsyslogd"
+      delegate_to: localhost
+      changed_when: false
+
+    - name: Restart standalone rsyslogd inside cEOS container.
+      ansible.builtin.command:
+        argv:
+          - docker
+          - exec
+          - "clab-NetAutoLab-{{ inventory_hostname }}"
+          - sh
+          - -c
+          - >-
+            systemctl stop rsyslog.service syslog.socket 2>/dev/null || true;
+            pkill -x rsyslogd 2>/dev/null || true;
+            rm -f /var/run/rsyslogd.pid /run/rsyslogd.pid;
+            cp -f /usr/sbin/rsyslogd /usr/local/sbin/rsyslogd &&
+            /usr/local/sbin/rsyslogd -f /etc/rsyslog.conf
+      delegate_to: localhost
+      register: rsyslog_start
+      failed_when:
+        - rsyslog_start.rc != 0
+        - "'Device or resource busy' not in rsyslog_start.stderr"
+      changed_when: true
+
+
+          

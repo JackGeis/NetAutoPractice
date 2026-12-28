@@ -1,0 +1,40 @@
+---
+- name: Tear down network bridge, Containerlab, and collector stack.
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    clab_topo: "{{ playbook_dir }}/../../topology.clab.yaml"
+    collector_dir: /opt/rosi-collector
+    mgmt_network: lab-mgmt
+    syslog_container: rsyslog-central
+
+  tasks:
+    - name: Disconnect {{ syslog_container }} from {{ mgmt_network }}.
+      ansible.builtin.command:
+        cmd: "docker network disconnect -f {{ mgmt_network }} {{ syslog_container }}"
+      register: net_disconnect
+      failed_when:
+        - net_disconnect.rc != 0
+        - "'not connected' not in net_disconnect.stderr"
+        - "'not found' not in net_disconnect.stderr"
+      changed_when: net_disconnect.rc == 0
+
+    - name: Destroy Containerlab topology.
+      ansible.builtin.command:
+        cmd: "clab destroy -t {{ clab_topo }} --cleanup"
+      become: false
+
+    - name: Stop ROSI-Collector Docker Compose stack.
+      ansible.builtin.command:
+        cmd: docker compose down
+        chdir: "{{ collector_dir }}"
+      become: true
+    
+    # Removes rosi-collector-net network bridge
+    - name: Prune unused Docker networks.
+      ansible.builtin.command:
+        cmd: docker network rm rosi-collector-net
+      ignore_errors: true
+      become: true 

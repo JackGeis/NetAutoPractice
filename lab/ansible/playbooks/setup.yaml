@@ -1,0 +1,19 @@
+---
+- name: Deploy lab and collector stack
+  ansible.builtin.import_playbook: start-lab.yaml
+
+- name: Wait for Arista cEOS nodes to finish booting
+  hosts: ceos
+  gather_facts: false
+  tasks:
+    - name: Wait for eAPI HTTPS port
+      ansible.builtin.wait_for:
+        host: "{{ ansible_host }}"
+        port: 443
+        delay: 10
+        timeout: 180
+      delegate_to: localhost
+
+
+- name: Configure Arista cEOS for ROSI Collector
+  ansible.builtin.import_playbook: configure-ceos-monitoring.yaml

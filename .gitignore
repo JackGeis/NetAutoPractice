@@ -3,3 +3,7 @@
 # by using the '--cleanup' flag when using 'clab destroy'.
 
 lab/clab-NetAutoLab/
+todo.txt
+ansible.cfg
+rosi-collector/rsyslog
+lab.env

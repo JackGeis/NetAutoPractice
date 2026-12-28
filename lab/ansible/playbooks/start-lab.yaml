@@ -1,0 +1,84 @@
+---
+- name: Bring up Containerlab, collector stack, and network bridge.
+  hosts: localhost
+  connection: local
+  gather_facts: false
+
+  vars:
+    clab_topo: "{{ playbook_dir }}/../../topology.clab.yaml"
+    collector_dir: /opt/rosi-collector
+    mgmt_network: lab-mgmt
+    syslog_container: rsyslog-central
+
+  tasks:
+    - name: Check if host rsyslogd AppArmor profile exists
+      ansible.builtin.stat:
+        path: /etc/apparmor.d/usr.sbin.rsyslogd
+      register: rsyslogd_apparmor_profile
+
+    - name: Allow containerized rsyslogd PID files in local AppArmor override
+      ansible.builtin.blockinfile:
+        path: /etc/apparmor.d/local/usr.sbin.rsyslogd
+        create: true
+        mode: "0644"
+        marker: "# {mark} ANSIBLE MANAGED BLOCK - NetAutoPractice cEOS rsyslogd"
+        block: |
+          /run/syslogd.pid rwk,
+          /run/syslogd.pid.tmp rwk,
+          /var/run/syslogd.pid rwk,
+          /var/run/syslogd.pid.tmp rwk,
+      become: true
+      when: rsyslogd_apparmor_profile.stat.exists
+      notify: Reload rsyslogd AppArmor profile
+
+    - name: Apply AppArmor profile reload before launching containers
+      ansible.builtin.meta: flush_handlers
+
+    - name: Deploy Containerlab topology.
+      ansible.builtin.command:
+        cmd: "clab deploy -t {{ clab_topo }}"
+      become: false
+      register: clab_deploy
+      changed_when: "'Creating container' in clab_deploy.stdout or 'Creating container' in clab_deploy.stderr"
+
+    - name: Ensure rosi-collector-net Docker network exists
+      ansible.builtin.command: docker network create rosi-collector-net
+      register: net_create
+      changed_when: net_create.rc == 0
+      failed_when:
+        - net_create.rc != 0
+        - "'already exists' not in net_create.stderr"
+
+
+
+    - name: Start ROSI-Collector Docker Compose stack
+      ansible.builtin.command:
+        cmd: docker compose up -d
+        chdir: "{{ collector_dir }}"
+      become: true
+      register: compose_up
+      changed_when: "'Started' in compose_up.stderr or 'Created' in compose_up.stderr or 'Recreated' in compose_up.stderr"
+
+    - name: Check containers currently attached to {{ mgmt_network }}.
+      ansible.builtin.command:
+        cmd: >-
+          docker network inspect {{ mgmt_network }}
+      register: mgmt_inspect
+      changed_when: false
+
+    - name: Connect {{ syslog_container }} to {{ mgmt_network }}.
+      ansible.builtin.command:
+        cmd: "docker network connect {{ mgmt_network }} {{ syslog_container }}"
+      vars:
+        attached_names: >-
+          {{ (mgmt_inspect.stdout | from_json)[0].Containers.values()
+
+             | map(attribute='Name') | list }}
+      when: syslog_container not in attached_names
+
+  handlers:
+    - name: Reload rsyslogd AppArmor profile
+      ansible.builtin.command:
+        cmd: apparmor_parser -r /etc/apparmor.d/usr.sbin.rsyslogd
+      become: true
+
