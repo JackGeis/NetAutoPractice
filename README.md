@@ -12,7 +12,7 @@ To use, first install [Docker](https://docs.docker.com/). Then download an Arist
 
 Then [install ContainerLab.](https://containerlab.dev/quickstart/#installation)
 
-The ContainerLab topology file uses the `CEOS_IMAGE` environment variable to point to the docker image. Either edit the topology file to set the image, make and import a `lab.env` file, or export `CEOS_IMAGE=<image>`.
+The ContainerLab topology file uses the `CEOS_IMAGE` environment variable to point to the docker image. Either edit the topology file to set the image, make and import a `lab.env` file, or export `CEOS_IMAGE=<image>`. I use the 4.36.2F image.
 
 To use the playbooks you will need to install `ansible-core`, the ansible eos collection (`ansible-galaxy collection install arista.eos`).
 
