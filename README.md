@@ -8,13 +8,15 @@ This project currently uses [ContainerLab](https://containerlab.dev/), [Arista c
 
 ## Setup
 
-To use, install [Docker](https://docs.docker.com/), then download an Arista cEOS image (4.36.2F recommended), and set it up as a Docker image. ContainerLab provides a guide [here](https://containerlab.dev/manual/kinds/ceos/). 
-
-The topology file uses the `CEOS_IMAGE` environment variable to point to the docker image. Either edit the topology file to set the image, make and import a `lab.env` file, or export `CEOS_IMAGE=<image>`.
+To use, first install [Docker](https://docs.docker.com/). Then download an Arista cEOS image (4.36.2F recommended), and set it up as a Docker image. ContainerLab provides a guide [here.](https://containerlab.dev/manual/kinds/ceos/)
 
 Then [install ContainerLab.](https://containerlab.dev/quickstart/#installation)
 
-To use the playbooks you will need to install `ansible-core`, the ansible eos collection (`ansible-galaxy collection install arista.eos`), and monitoring requires the ROSI container stack. Follow [this step](https://docs.rsyslog.com/doc/tutorials/deploy_rsyslog_rosi_stack.html#step-1-deploy-rosi-collector) to install the stack.
+The ContainerLab topology file uses the `CEOS_IMAGE` environment variable to point to the docker image. Either edit the topology file to set the image, make and import a `lab.env` file, or export `CEOS_IMAGE=<image>`.
+
+To use the playbooks you will need to install `ansible-core`, the ansible eos collection (`ansible-galaxy collection install arista.eos`).
+
+Monitoring requires the ROSI container stack. Follow [this step](https://docs.rsyslog.com/doc/tutorials/deploy_rsyslog_rosi_stack.html#step-1-deploy-rosi-collector) to install the stack.
 
 Once the stack is installed run the below command in the root project folder.
 
@@ -28,17 +30,18 @@ To tear down the lab run the below command.
 sudo -v && ansible-playbook lab/ansible/playbooks/stop-lab.yaml
 ```
 
-The lab can be started and used without the ROSI Collector with
+The lab can be started and used without the ROSI Collector with the below command.
 
 ```bash
 sudo -v && ansible-playbook lab/ansible/playbooks/start-lab.yaml
 ```
 
-This starts the lab with no rsyslog forwarding configurations. To add them in later use
+This starts the lab with no rsyslog forwarding configurations. To add them in later use this command.
  
 ```bash
 ansible-playbook lab/ansible/playbooks/configure-ceos-monitoring.yaml
 ```
+
 ## Use
 
 You can get cli access any of the nodes listed by ContainerLab (`clab inspect -t [topofile]`) by using the following command:
@@ -47,7 +50,7 @@ You can get cli access any of the nodes listed by ContainerLab (`clab inspect -t
 docker exec -it clab-NetAutoLab-<node-name> Cli
 ```
 
-To view the grafana dashboard, open `http://127.0.0.1:3000`
+To view the Grafana dashboard, open `http://127.0.0.1:3000`
 To generate logs quickly, run the `loop7-ceos.yaml` and/or `rm-loop7-ceos.yaml` playbooks. If the dashboard shows `no data` make sure that you've either started the lab using the `setup.yaml` playbook, or the `start-lab.yaml` AND `configure-ceos-monitoring.yaml` playbooks above.
 
 ## Repository layout
