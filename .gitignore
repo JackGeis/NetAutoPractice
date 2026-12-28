@@ -4,6 +4,5 @@
 
 lab/clab-NetAutoLab/
 todo.txt
-ansible.cfg
 rosi-collector/rsyslog
 lab.env
