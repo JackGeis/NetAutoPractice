@@ -8,11 +8,11 @@ This project currently uses [ContainerLab](https://containerlab.dev/), [Arista c
 
 ## Setup
 
-To use, first install [Docker](https://docs.docker.com/). Then download an Arista cEOS image (4.36.2F recommended), and set it up as a Docker image. ContainerLab provides a guide [here.](https://containerlab.dev/manual/kinds/ceos/)
+To use, first install [Docker](https://docs.docker.com/). Then download an Arista cEOS image (4.36.2F recommended, no others tested), and set it up as a Docker image. ContainerLab provides a guide [here.](https://containerlab.dev/manual/kinds/ceos/)
 
 Then [install ContainerLab.](https://containerlab.dev/quickstart/#installation)
 
-The ContainerLab topology file uses the `CEOS_IMAGE` environment variable to point to the docker image. Either edit the topology file to set the image, make and import a `lab.env` file, or export `CEOS_IMAGE=<image>`. I use the 4.36.2F image.
+The ContainerLab topology file uses the `CEOS_IMAGE` environment variable to point to the docker image, and asnible also uses enviroment variables for credentials. Set up a `.env` file using the provided `lab.env.example` file and import it with `set -a && source lab/lab.env && set+a`
 
 To use the playbooks you will need to install `ansible-core` and the ansible eos collection (`ansible-galaxy collection install arista.eos`).
 

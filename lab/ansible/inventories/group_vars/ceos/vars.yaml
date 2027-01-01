@@ -1,6 +1,3 @@
-# TODO: Separate credentials into Ansible Vault-protected file.
-CEOS_USERNAME: admin 
-CEOS_PASSWORD: admin 
 ansible_network_os: arista.eos.eos
 ansible_connection: ansible.netcommon.httpapi
 ansible_httpapi_use_ssl: true

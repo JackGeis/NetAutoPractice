@@ -5,4 +5,4 @@
 lab/clab-NetAutoLab/
 todo.txt
 rosi-collector/rsyslog
-lab.env
+lab/lab.env

@@ -1,0 +1,29 @@
+---
+- name: Change cEOS credentials from default.
+  hosts: ceos
+  gather_facts: false
+
+  vars:
+    ansible_user: "{{ DEFAULT_USER }}"
+    ansible_password: "{{ DEFAULT_PASS }}"
+    new_user: "{{ CEOS_USERNAME }}"
+    new_pass: "{{ CEOS_PASSWORD }}"
+  
+  tasks:
+    - name: Wait until cEOS management port is reachable
+      ansible.builtin.wait_for:
+        host: "{{ ansible_host | default(inventory_hostname) }}"
+        port: "{{ ansible_port | default(22) }}"
+        delay: 5
+        timeout: 180
+      delegate_to: localhost
+    
+    - name: Update lab user from environment
+      arista.eos.eos_user:
+        name: "{{ new_user | mandatory }}"
+        privilege: 15
+        role: network-admin
+        configured_password: "{{ new_pass | mandatory }}"
+        update_password: always
+        state: present
+      no_log: true
