@@ -12,9 +12,12 @@ To use, first install [Docker](https://docs.docker.com/). Then download an Arist
 
 Then [install ContainerLab.](https://containerlab.dev/quickstart/#installation)
 
-The ContainerLab topology file uses the `CEOS_IMAGE` environment variable to point to the docker image, and asnible also uses enviroment variables for credentials. Set up a `.env` file using the provided `lab.env.example` file and import it with `set -a && source lab/lab.env && set+a`
+The ContainerLab topology file uses the `CEOS_IMAGE` environment variable to point to the docker image, and Asnible also uses environment variables for credentials. Set up a `.env` file using the provided `lab.env.example` file and import it with 
+```bash
+set -a && source lab/lab.env && set +a
+```
 
-To use the playbooks you will need to install `ansible-core` and the ansible eos collection (`ansible-galaxy collection install arista.eos`).
+To use the playbooks you will need to install `ansible-core` and the Ansible eos collection (`ansible-galaxy collection install arista.eos`).
 
 Monitoring requires the ROSI container stack. Follow [this step](https://docs.rsyslog.com/doc/tutorials/deploy_rsyslog_rosi_stack.html#step-1-deploy-rosi-collector) to install the stack.
 
@@ -70,4 +73,4 @@ To generate logs quickly, run the `loop7-ceos.yaml` and/or `rm-loop7-ceos.yaml` 
 ```
 ## Future additions
 
-I currently plan on expanding this project as my playground for networking, automation, cybersecurity, and more as I grow. I've already started to work on adding event-driven automation since I have added the ROSI container, which has implemented a Grafana dashboard into the enviroment.
+I currently plan on expanding this project as my playground for networking, automation, cybersecurity, and more as I grow. I've already started to work on adding event-driven automation since I have added the ROSI container, which has implemented a Grafana dashboard into the environment.
